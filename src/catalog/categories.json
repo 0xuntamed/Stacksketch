@@ -1,0 +1,26 @@
+[
+  {
+    "id": "frontend",
+    "name": "Frontend"
+  },
+  {
+    "id": "languages",
+    "name": "Languages and runtimes"
+  },
+  {
+    "id": "databases",
+    "name": "Databases and storage"
+  },
+  {
+    "id": "messaging",
+    "name": "Messaging and workflows"
+  },
+  {
+    "id": "devops",
+    "name": "DevOps and infrastructure"
+  },
+  {
+    "id": "aws",
+    "name": "AWS"
+  }
+]

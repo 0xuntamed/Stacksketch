@@ -1,0 +1,12 @@
+[
+  {"id":"react","name":"React","category":"frontend","aliases":["reactjs","react.js"],"logo":{"light":"logos/react.svg"},"website":"https://react.dev"},
+  {"id":"nextjs","name":"Next.js","category":"frontend","aliases":["next"],"logo":{"light":"logos/nextjs.svg"},"website":"https://nextjs.org"},
+  {"id":"nodejs","name":"Node.js","category":"languages","aliases":["node"],"logo":{"light":"logos/nodejs.svg"},"website":"https://nodejs.org"},
+  {"id":"postgresql","name":"PostgreSQL","category":"databases","aliases":["pg","postgres","psql"],"logo":{"light":"logos/postgresql.svg"},"website":"https://www.postgresql.org"},
+  {"id":"redis","name":"Redis","category":"databases","aliases":["cache","key-value"],"logo":{"light":"logos/redis.svg"},"website":"https://redis.io"},
+  {"id":"kafka","name":"Apache Kafka","category":"messaging","aliases":["kafka","event streaming"],"logo":{"light":"logos/kafka.svg"},"website":"https://kafka.apache.org"},
+  {"id":"docker","name":"Docker","category":"devops","aliases":["container","docker compose"],"logo":{"light":"logos/docker.svg"},"website":"https://www.docker.com"},
+  {"id":"kubernetes","name":"Kubernetes","category":"devops","aliases":["k8s","kube"],"logo":{"light":"logos/kubernetes.svg"},"website":"https://kubernetes.io"},
+  {"id":"aws-lambda","name":"Lambda","category":"aws","aliases":["aws lambda","serverless functions"],"logo":{"light":"logos/aws-lambda.svg"},"website":"https://aws.amazon.com/lambda/"},
+  {"id":"aws-s3","name":"S3","category":"aws","aliases":["aws s3","simple storage service","bucket"],"logo":{"light":"logos/aws-s3.svg"},"website":"https://aws.amazon.com/s3/"}
+]
