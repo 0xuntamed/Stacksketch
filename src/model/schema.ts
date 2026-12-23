@@ -112,7 +112,7 @@ const MAX_PROBLEMS = 5;
 /** Validates imported or stored data. It never changes the data to make it fit. */
 export function parseDiagram(data: unknown): ParseResult {
   if (typeof data !== 'object' || data === null || !('schemaVersion' in data)) {
-    return { ok: false, problems: ['This is not a tech diagram file.'] };
+    return { ok: false, problems: ['This is not a Stacksketch file.'] };
   }
   if (typeof data.schemaVersion === 'number' && data.schemaVersion > 1) {
     return {

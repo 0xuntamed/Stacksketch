@@ -17,6 +17,7 @@ export type WriteResult = { ok: true; rev: number } | { ok: false; reason: 'chan
 class Database extends Dexie {
   diagrams!: Table<Row, string>;
   constructor() {
+    // The app's first name. With a new name, existing diagrams would seem to be gone.
     super('tech-diagrams');
     this.version(1).stores({ diagrams: 'id, [updatedAt+id+name]' });
   }

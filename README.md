@@ -1,4 +1,4 @@
-# Tech diagrams
+# Stacksketch
 
 Draw a tech stack diagram in the browser: drag service logos onto a canvas, connect them, and write
 notes on why each part is there. There is no login and no server. Diagrams stay in your browser's

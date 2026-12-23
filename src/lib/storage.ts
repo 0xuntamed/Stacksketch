@@ -1,4 +1,5 @@
 // Small settings in localStorage. Reading or writing it can throw when storage is blocked.
+// The app's first name. A new prefix would lose the settings that people already have.
 const PREFIX = 'tech-diagrams:';
 
 export function readSetting(key: string): string | null {

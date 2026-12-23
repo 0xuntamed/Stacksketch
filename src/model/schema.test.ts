@@ -65,8 +65,8 @@ describe('parseDiagram', () => {
   });
 
   it.each([
-    ['not an object', 'hello', /not a tech diagram/],
-    ['another JSON file', { name: 'package' }, /not a tech diagram/],
+    ['not an object', 'hello', /not a Stacksketch file/],
+    ['another JSON file', { name: 'package' }, /not a Stacksketch file/],
     ['a newer format', { ...full, schemaVersion: 2 }, /newer version/],
     ['a missing node', { ...full, nodes: [full.nodes[0]] }, /edges\[0\]\.target: no node/],
     ['a repeated id', { ...full, nodes: [full.nodes[0], full.nodes[0]], edges: [] }, /used twice/],

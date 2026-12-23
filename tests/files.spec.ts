@@ -41,7 +41,7 @@ test('a damaged file changes nothing and says what is wrong', async ({ page }) =
   bad.edges[0]!.target = 'gone';
   for (const [content, message] of [
     ['{"a": ', 'Not valid JSON'],
-    ['{"name": "package"}', 'not a tech diagram file'],
+    ['{"name": "package"}', 'not a Stacksketch file'],
     [JSON.stringify(bad), 'edges[0].target: no node has the id "gone"'],
   ] as const) {
     await importFile(page, content);

@@ -2,7 +2,7 @@ import { findService } from '../catalog/catalog';
 import { createNode, NODE_MIN_HEIGHT, NODE_WIDTH } from '../model/diagram';
 import type { DiagramNode } from '../model/types';
 
-export const DRAG_TYPE = 'application/x-tech-diagrams-service';
+export const DRAG_TYPE = 'application/x-stacksketch-service';
 /** Library id of the "Custom service" item. It is not a catalog service. */
 export const CUSTOM_ITEM = 'custom';
 

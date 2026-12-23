@@ -230,7 +230,7 @@ type Message =
 
 const tab = newId();
 const channel =
-  typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('tech-diagrams');
+  typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('stacksketch');
 
 function post(message: Message) {
   channel?.postMessage({ ...message, tab });
