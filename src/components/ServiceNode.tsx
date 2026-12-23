@@ -14,7 +14,12 @@ const handles = [
   ['left', Position.Left],
 ] as const;
 
-export const ServiceNode = memo(function ServiceNode({ id, data, draggable }: NodeProps<FlowNode>) {
+export const ServiceNode = memo(function ServiceNode({
+  id,
+  data,
+  draggable,
+  isConnectable,
+}: NodeProps<FlowNode>) {
   const { node } = data;
   const [editing, setEditing] = useState(false);
   const updateNode = useEditor((s) => s.updateNode);
@@ -70,7 +75,13 @@ export const ServiceNode = memo(function ServiceNode({ id, data, draggable }: No
         </span>
       )}
       {handles.map(([side, position]) => (
-        <Handle key={side} id={side} type="source" position={position} />
+        <Handle
+          key={side}
+          id={side}
+          type="source"
+          position={position}
+          isConnectable={isConnectable}
+        />
       ))}
     </div>
   );

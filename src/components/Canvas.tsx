@@ -123,7 +123,14 @@ export function Canvas({ readOnly }: { readOnly: boolean }) {
       aria-label="Diagram canvas"
     >
       <Background gap={GRID} size={1.25} />
-      <MiniMap pannable zoomable ariaLabel="Minimap" className="max-lg:hidden!" />
+      <MiniMap
+        width={150}
+        height={104}
+        pannable
+        zoomable
+        ariaLabel="Minimap"
+        className="max-lg:hidden!"
+      />
       <Controls showInteractive={false} fitViewOptions={fitOptions} position="bottom-left">
         {!readOnly && (
           <ControlButton

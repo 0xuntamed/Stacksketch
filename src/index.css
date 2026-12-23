@@ -171,6 +171,11 @@
   opacity: 1;
 }
 
+/* Read-only: nothing to drag from. */
+.react-flow__handle:not(.connectable) {
+  visibility: hidden;
+}
+
 .react-flow__controls,
 .react-flow__minimap {
   border: 1px solid var(--line);

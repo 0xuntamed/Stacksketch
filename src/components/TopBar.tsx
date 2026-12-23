@@ -1,8 +1,9 @@
 import { useEditor } from '../store/editor';
+import { usePrefs, type Theme } from '../store/prefs';
 import { useSession, type SaveStatus } from '../store/session';
 import { DiagramSwitcher } from './DiagramSwitcher';
 import { ExportMenu, ImportButton } from './FileActions';
-import { RedoIcon, UndoIcon } from './icons';
+import { MonitorIcon, MoonIcon, RedoIcon, SunIcon, UndoIcon } from './icons';
 
 const statusText: Record<SaveStatus, string> = {
   saving: 'Saving',
@@ -56,6 +57,7 @@ export function TopBar({ readOnly }: { readOnly: boolean }) {
           <ExportMenu />
         </>
       )}
+      <ThemeToggle />
     </header>
   );
 }
@@ -75,6 +77,7 @@ function DiagramName({ readOnly }: { readOnly: boolean }) {
       </span>
       <input
         className="col-start-1 row-start-1 w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 hover:border-line focus:border-line-strong"
+        size={1}
         aria-label="Diagram name"
         value={name}
         placeholder="Untitled diagram"
@@ -83,5 +86,28 @@ function DiagramName({ readOnly }: { readOnly: boolean }) {
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
     </div>
+  );
+}
+
+const themes: Record<Theme, { icon: typeof SunIcon; label: string; next: Theme }> = {
+  system: { icon: MonitorIcon, label: 'same as the system', next: 'light' },
+  light: { icon: SunIcon, label: 'light', next: 'dark' },
+  dark: { icon: MoonIcon, label: 'dark', next: 'system' },
+};
+
+function ThemeToggle() {
+  const theme = usePrefs((s) => s.theme);
+  const setTheme = usePrefs((s) => s.setTheme);
+  const { icon: Icon, label, next } = themes[theme];
+  return (
+    <button
+      type="button"
+      className="btn-icon"
+      aria-label={`Theme: ${label}`}
+      title={`Theme: ${label}`}
+      onClick={() => setTheme(next)}
+    >
+      <Icon />
+    </button>
   );
 }
