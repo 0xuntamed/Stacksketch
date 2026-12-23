@@ -36,6 +36,7 @@ export function Canvas({ readOnly }: { readOnly: boolean }) {
   const { screenToFlowPosition, getInternalNode } = useReactFlow<FlowNode, FlowEdge>();
 
   useFitOnLoad();
+  useKeepSelectionVisible();
 
   const onConnect = useCallback(
     (c: Connection) =>
@@ -106,6 +107,8 @@ export function Canvas({ readOnly }: { readOnly: boolean }) {
         e.dataTransfer.dropEffect = 'copy';
       }}
       connectionMode={ConnectionMode.Loose}
+      // Dragging moves a node without opening its details. A click opens them.
+      selectNodesOnDrag={false}
       nodesDraggable={!readOnly}
       nodesConnectable={!readOnly}
       edgesReconnectable={false}
@@ -165,4 +168,30 @@ function useFitOnLoad() {
       void fitView(fitOptions);
     }
   }, [loads, measured, fitView, setViewport]);
+}
+
+/** When the details panel opens over the selected node, slides the canvas to show the node. */
+function useKeepSelectionVisible() {
+  const { getViewport, setViewport } = useReactFlow();
+  const selectedId = useEditor((s) => {
+    const selected = s.flowNodes.filter((n) => n.selected);
+    return selected.length === 1 ? selected[0]?.id : undefined;
+  });
+
+  useEffect(() => {
+    if (!selectedId) return;
+    // Wait for the panel to take its space.
+    const frame = requestAnimationFrame(() => {
+      const canvas = document.querySelector('.react-flow')?.getBoundingClientRect();
+      const node = document
+        .querySelector(`.react-flow__node[data-id="${CSS.escape(selectedId)}"]`)
+        ?.getBoundingClientRect();
+      if (!canvas || !node) return;
+      const hidden = node.right + 24 - canvas.right;
+      if (hidden <= 0 || node.left > canvas.right + 320) return;
+      const { x, y, zoom } = getViewport();
+      void setViewport({ x: x - hidden, y, zoom }, { duration: 150 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selectedId, getViewport, setViewport]);
 }

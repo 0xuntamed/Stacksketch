@@ -1,5 +1,9 @@
 [
   {
+    "id": "generic",
+    "name": "Generic"
+  },
+  {
     "id": "frontend",
     "name": "Frontend"
   },
@@ -8,8 +12,16 @@
     "name": "Languages and runtimes"
   },
   {
+    "id": "backend",
+    "name": "Backend and APIs"
+  },
+  {
     "id": "databases",
     "name": "Databases and storage"
+  },
+  {
+    "id": "platforms",
+    "name": "Managed platforms"
   },
   {
     "id": "messaging",
@@ -20,7 +32,23 @@
     "name": "DevOps and infrastructure"
   },
   {
+    "id": "observability",
+    "name": "Observability"
+  },
+  {
+    "id": "business",
+    "name": "Auth and business services"
+  },
+  {
     "id": "aws",
     "name": "AWS"
+  },
+  {
+    "id": "gcp",
+    "name": "Google Cloud"
+  },
+  {
+    "id": "azure",
+    "name": "Azure"
   }
 ]

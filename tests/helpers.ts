@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 export const node = (page: Page, label: string): Locator =>
-  page.locator('.react-flow__node').filter({ hasText: new RegExp(`^${label}$`) });
+  page.locator('.react-flow__node').filter({ has: page.getByText(label, { exact: true }) });
 
 export async function open(page: Page) {
   await page.goto('/');

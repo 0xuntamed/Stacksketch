@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "check:catalog": "node scripts/check-catalog.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
