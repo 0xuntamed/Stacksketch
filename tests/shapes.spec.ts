@@ -32,7 +32,7 @@ test('draws a box, writes in it, colors it, and keeps it after a reload', async 
   // The tool goes back to Select, and the box is ready to be styled.
   await expect(page.getByTestId('draw-layer')).toHaveCount(0);
 
-  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Box text')).toBeFocused(); // ready to write
   await page.getByLabel('Box text').fill('Private\nnetwork');
   await panel(page).getByRole('group', { name: 'Border and text' }).getByLabel('Blue').click();
   await expect(page.getByLabel('Box text')).toBeFocused(); // a color does not end the typing
@@ -54,6 +54,42 @@ test('draws a box, writes in it, colors it, and keeps it after a reload', async 
   await page.reload();
   await expect(shapes(page)).toContainText('Private\nnetwork', { useInnerText: true });
   expect(await look()).toEqual(expected);
+});
+
+test('a new box starts with a centered text cursor in Medium size', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('r');
+  await draw(page, 260, 120, 580, 320);
+  const field = page.getByLabel('Box text');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveCSS('font-size', '20px');
+  await expect(field).toHaveCSS('text-align', 'center');
+  await expect(panel(page).getByLabel('Medium').last()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.type('Orders');
+  const box = (await shapes(page).boundingBox())!;
+  const text = (await field.boundingBox())!;
+  expect(Math.abs(text.y + text.height / 2 - (box.y + box.height / 2))).toBeLessThan(2);
+
+  // One undo step for the words, and one for the box.
+  await blankClick(page);
+  await expect(shapes(page)).toHaveText('Orders');
+  await page.keyboard.press('Control+z');
+  await expect(shapes(page)).toHaveText('');
+  await page.keyboard.press('Control+z');
+  await expect(shapes(page)).toHaveCount(0);
+
+  // Clicking away without writing keeps the box, and selecting it later does not start writing.
+  await page.keyboard.press('r');
+  await draw(page, 260, 120, 580, 320);
+  await expect(field).toBeFocused();
+  await blankClick(page);
+  await expect(field).toHaveCount(0);
+  const empty = (await shapes(page).boundingBox())!;
+  await page.mouse.click(empty.x + 60, empty.y + 1);
+  await expect(panel(page)).toBeVisible();
+  await expect(field).toHaveCount(0);
+  await page.keyboard.press('Delete');
+  await expect(shapes(page)).toHaveCount(0);
 });
 
 test('adds text with one click, and one undo removes it', async ({ page }) => {

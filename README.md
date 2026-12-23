@@ -20,8 +20,8 @@ npm run dev
 - **Add a service:** drag it from the library, or select it with the keyboard and press Enter.
 - **Connect:** hover a node, then drag from one of its dots to another node.
 - **Write notes:** click a node. Double-click it to edit only the label.
-- **Draw a box or add text:** pick a tool above the canvas, then drag or click. Double-click a box, or
-  press Enter, to write in it. The panel on the left sets colors, borders and text size.
+- **Draw a box or add text:** pick a tool above the canvas, then drag or click. You can
+  write in a new box at once. Later, double-click it or press Enter. The panel on the left sets colors, borders and text size.
 - **Select several nodes:** Shift+drag a box, or Ctrl+click each node.
 
 | Key | Action |

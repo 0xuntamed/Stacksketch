@@ -49,7 +49,7 @@ export type ShapeStyle = Pick<
 
 export const DEFAULT_STYLE: ShapeStyle = {
   color: 'ink',
-  fontSize: 16,
+  fontSize: 20,
   align: 'center',
   fill: 'none',
   strokeWidth: 2,

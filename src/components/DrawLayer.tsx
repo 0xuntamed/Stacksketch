@@ -31,15 +31,13 @@ export function DrawLayer() {
       options,
     );
     const size = isClick ? DEFAULT_BOX : { width: b.x - a.x, height: b.y - a.y };
-    const { addShape } = useEditor.getState();
-    if (tool === 'box') {
-      addShape(createBox(style, { ...a, ...size }));
-    } else {
-      const wide = !isClick && size.width >= 48;
-      const shape = createText(style, a, wide ? size.width : undefined);
-      addShape(shape);
-      editShape(shape.id);
-    }
+    const wide = !isClick && size.width >= 48;
+    const shape =
+      tool === 'box'
+        ? createBox(style, { ...a, ...size })
+        : createText(style, a, wide ? size.width : undefined);
+    useEditor.getState().addShape(shape);
+    editShape(shape.id); // write at once, also in a box
     setTool('select');
   };
 
