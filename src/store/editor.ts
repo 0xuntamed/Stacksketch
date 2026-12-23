@@ -157,7 +157,12 @@ export const useEditor = create<EditorState>()((set, get) => {
       });
     },
 
-    addNode: (node) => insert({ nodes: [node], edges: [] }),
+    addNode: (node) => {
+      const nodes = [...get().diagram.nodes, node];
+      // Selecting opens the details panel. A custom service needs that at once, for its name.
+      const selection = { nodes: new Set([node.id]), edges: NONE };
+      commit({ nodes }, node.serviceId === null ? { selection } : {});
+    },
 
     connect: (edge) => {
       const { diagram } = get();

@@ -31,6 +31,13 @@ export async function connect(
   await page.mouse.up();
 }
 
+/** Clicks the middle of the line between two nodes that sit in one row. */
+export async function clickEdge(page: Page, from: string, to: string) {
+  const a = (await node(page, from).boundingBox())!;
+  const b = (await node(page, to).boundingBox())!;
+  await page.mouse.click((a.x + a.width + b.x) / 2, a.y + a.height / 2);
+}
+
 export async function dragBy(page: Page, target: Locator, dx: number, dy: number) {
   const box = (await target.boundingBox())!;
   const x = box.x + box.width / 2;
