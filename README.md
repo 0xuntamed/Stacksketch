@@ -20,16 +20,20 @@ npm run dev
 - **Add a service:** drag it from the library, or select it with the keyboard and press Enter.
 - **Connect:** hover a node, then drag from one of its dots to another node.
 - **Write notes:** click a node. Double-click it to edit only the label.
+- **Draw a box or add text:** pick a tool above the canvas, then drag or click. Double-click a box, or
+  press Enter, to write in it. The panel on the left sets colors, borders and text size.
 - **Select several nodes:** Shift+drag a box, or Ctrl+click each node.
 
 | Key | Action |
 |---|---|
+| `V`, `R`, `T` | Select, box, and text tool |
+| `Enter` | Write in the selected box or text |
 | `/` | Focus library search |
 | `Ctrl+F` | Search the current diagram |
 | `Ctrl+Z`, `Ctrl+Shift+Z` | Undo, redo |
 | `Ctrl+C`, `Ctrl+V`, `Ctrl+D` | Copy, paste, duplicate |
 | `Delete` or `Backspace` | Delete the selection |
-| `Esc` | Clear the selection |
+| `Esc` | Stop writing or drawing, or clear the selection |
 | Arrow keys | Move the focused, selected node |
 
 Use Cmd instead of Ctrl on macOS. Below 1024 px of window width, diagrams are read-only.

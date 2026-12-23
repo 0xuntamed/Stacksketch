@@ -19,10 +19,15 @@ import { useEditor } from '../store/editor';
 import { usePrefs } from '../store/prefs';
 import { MagnetIcon } from './icons';
 import { ServiceNode } from './ServiceNode';
+import { ShapeNode } from './ShapeNode';
 
-const nodeTypes = { service: ServiceNode };
+const nodeTypes = { service: ServiceNode, shape: ShapeNode };
 const snapGrid: [number, number] = [GRID, GRID];
 export const fitOptions = { padding: '48px', maxZoom: 1 } as const;
+
+const minimapFill = (n: FlowNode) => (n.type === 'shape' ? 'transparent' : 'var(--line-strong)');
+const minimapStroke = (n: FlowNode) =>
+  n.type === 'shape' ? `var(--shape-${n.data.shape.color})` : 'transparent';
 
 export function Canvas({ readOnly }: { readOnly: boolean }) {
   const nodes = useEditor((s) => s.flowNodes);
@@ -109,6 +114,8 @@ export function Canvas({ readOnly }: { readOnly: boolean }) {
       connectionMode={ConnectionMode.Loose}
       // Dragging moves a node without opening its details. A click opens them.
       selectNodesOnDrag={false}
+      // A selected box must stay behind the services that sit on it.
+      elevateNodesOnSelect={false}
       nodesDraggable={!readOnly}
       nodesConnectable={!readOnly}
       edgesReconnectable={false}
@@ -124,6 +131,8 @@ export function Canvas({ readOnly }: { readOnly: boolean }) {
     >
       <Background gap={GRID} size={1.25} />
       <MiniMap
+        nodeColor={minimapFill}
+        nodeStrokeColor={minimapStroke}
         width={150}
         height={104}
         pannable
@@ -167,7 +176,7 @@ function useFitOnLoad() {
 
   useEffect(() => {
     if (fitted.current === loads) return;
-    if (useEditor.getState().diagram.nodes.length === 0) {
+    if (useEditor.getState().flowNodes.length === 0) {
       fitted.current = loads;
       void setViewport({ x: 0, y: 0, zoom: 1 });
     } else if (measured) {
@@ -182,7 +191,8 @@ function useKeepSelectionVisible() {
   const { getViewport, setViewport } = useReactFlow();
   const selectedId = useEditor((s) => {
     const selected = s.flowNodes.filter((n) => n.selected);
-    return selected.length === 1 ? selected[0]?.id : undefined;
+    // Only services open the panel.
+    return selected.length === 1 && selected[0]?.type === 'service' ? selected[0].id : undefined;
   });
 
   useEffect(() => {

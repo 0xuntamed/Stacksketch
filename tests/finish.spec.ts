@@ -136,6 +136,7 @@ test('small screens can open, pan and read, but not edit', async ({ page }) => {
 });
 
 test('dragging and zooming stay smooth with 200 nodes and 300 connections', async ({ page }) => {
+  test.setTimeout(60_000); // The limits that matter are the frame times below.
   await open(page);
   await load(page, stress(200, 300));
   await expect(page.locator('.react-flow__edge')).toHaveCount(300);
@@ -210,6 +211,7 @@ function stress(nodeCount: number, edgeCount: number): Diagram {
     name: 'Stress',
     nodes,
     edges,
+    shapes: [],
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   };

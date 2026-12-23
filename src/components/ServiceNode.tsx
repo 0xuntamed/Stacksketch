@@ -2,7 +2,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { memo, useState } from 'react';
 import { findService } from '../catalog/catalog';
 import { NODE_MIN_HEIGHT, NODE_WIDTH } from '../model/diagram';
-import type { FlowNode } from '../model/flow';
+import type { ServiceFlowNode } from '../model/flow';
 import { useEditor } from '../store/editor';
 import { NoteIcon } from './icons';
 import { Logo, serviceName } from './Logo';
@@ -19,7 +19,7 @@ export const ServiceNode = memo(function ServiceNode({
   data,
   draggable,
   isConnectable,
-}: NodeProps<FlowNode>) {
+}: NodeProps<ServiceFlowNode>) {
   const { node } = data;
   const [editing, setEditing] = useState(false);
   const updateNode = useEditor((s) => s.updateNode);

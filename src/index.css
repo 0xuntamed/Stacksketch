@@ -19,6 +19,22 @@
   --warn-bg: #fdf3d7;
   --warn-ink: #6b4a00;
   --dots: #ccd1d6;
+  --shape-ink: #1e1e1e;
+  --shape-gray: #495057;
+  --shape-red: #c92a2a;
+  --shape-orange: #a64300;
+  --shape-yellow: #8a5a00;
+  --shape-green: #237032;
+  --shape-blue: #1864ab;
+  --shape-violet: #5f3dc4;
+  --fill-paper: #ffffff;
+  --fill-gray: #e9ecef;
+  --fill-red: #ffe3e3;
+  --fill-orange: #ffe8cc;
+  --fill-yellow: #fff3bf;
+  --fill-green: #d3f9d8;
+  --fill-blue: #d0ebff;
+  --fill-violet: #e5dbff;
 }
 
 [data-theme='dark'] {
@@ -38,6 +54,22 @@
   --warn-bg: #3b3016;
   --warn-ink: #f3d68a;
   --dots: #3a4147;
+  --shape-ink: #e9ecef;
+  --shape-gray: #adb5bd;
+  --shape-red: #ff8787;
+  --shape-orange: #ffa94d;
+  --shape-yellow: #ffd43b;
+  --shape-green: #69db7c;
+  --shape-blue: #74c0fc;
+  --shape-violet: #b197fc;
+  --fill-paper: #1e2226;
+  --fill-gray: #343a40;
+  --fill-red: #4a2020;
+  --fill-orange: #4a2c10;
+  --fill-yellow: #453808;
+  --fill-green: #1c3d24;
+  --fill-blue: #17354d;
+  --fill-violet: #33265c;
 }
 
 @theme inline {
@@ -252,4 +284,23 @@
 }
 .exporting .react-flow__edge.selected .react-flow__edge-path {
   stroke-width: 1.5;
+}
+
+/* Boxes and text. */
+/* Beats React Flow's inline style. The border and the text of a hollow box still react. */
+.react-flow__node.hollow:not(.selected) {
+  pointer-events: none !important;
+}
+.shape-handle.react-flow__resize-control.handle {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.shape-line.react-flow__resize-control.line {
+  border-color: var(--accent);
+}
+.swatch-none {
+  background: repeating-conic-gradient(var(--line) 0 25%, var(--surface) 0 50%) 0 0 / 10px 10px;
 }

@@ -2,7 +2,9 @@ import { newId } from '../lib/id';
 import type { CustomService, Diagram, DiagramEdge, DiagramNode } from './types';
 
 /** The part of a diagram that undo and redo restore. */
-export type Content = Pick<Diagram, 'nodes' | 'edges'>;
+export type Content = Pick<Diagram, 'nodes' | 'edges' | 'shapes'>;
+
+export const contentOf = ({ nodes, edges, shapes }: Content): Content => ({ nodes, edges, shapes });
 
 export const GRID = 16;
 export const NODE_WIDTH = 144;
@@ -19,6 +21,7 @@ export function createDiagram(name = 'Untitled diagram'): Diagram {
     name,
     nodes: [],
     edges: [],
+    shapes: [],
     createdAt: now,
     updatedAt: now,
   };
@@ -79,40 +82,45 @@ export function facingSide(
   return dy < 0 ? 'top' : 'bottom';
 }
 
+/** `ids` holds nodes and shapes. */
 export function removeElements(
   content: Content,
-  nodeIds: ReadonlySet<string>,
+  ids: ReadonlySet<string>,
   edgeIds: ReadonlySet<string>,
 ): Content {
   return {
-    nodes: content.nodes.filter((n) => !nodeIds.has(n.id)),
+    nodes: content.nodes.filter((n) => !ids.has(n.id)),
     edges: content.edges.filter(
-      (e) => !edgeIds.has(e.id) && !nodeIds.has(e.source) && !nodeIds.has(e.target),
+      (e) => !edgeIds.has(e.id) && !ids.has(e.source) && !ids.has(e.target),
     ),
+    shapes: content.shapes.filter((s) => !ids.has(s.id)),
   };
 }
 
-/** The selected nodes and the connections between them. */
-export function pick(content: Content, nodeIds: ReadonlySet<string>): Content {
+/** The nodes and shapes with these ids, and the connections between the nodes. */
+export function pick(content: Content, ids: ReadonlySet<string>): Content {
   return {
-    nodes: content.nodes.filter((n) => nodeIds.has(n.id)),
-    edges: content.edges.filter((e) => nodeIds.has(e.source) && nodeIds.has(e.target)),
+    nodes: content.nodes.filter((n) => ids.has(n.id)),
+    edges: content.edges.filter((e) => ids.has(e.source) && ids.has(e.target)),
+    shapes: content.shapes.filter((s) => ids.has(s.id)),
   };
 }
 
 /** Copies content with new ids, moved by an offset. */
 export function cloneContent(content: Content, offset: number): Content {
   const ids = new Map(content.nodes.map((n) => [n.id, newId()]));
+  const move = ({ x, y }: { x: number; y: number }) => ({ x: x + offset, y: y + offset });
   return {
     nodes: content.nodes.map((n) => ({
       ...structuredClone(n),
       id: ids.get(n.id)!,
-      position: { x: n.position.x + offset, y: n.position.y + offset },
+      position: move(n.position),
     })),
     edges: content.edges.flatMap((e) => {
       const source = ids.get(e.source);
       const target = ids.get(e.target);
       return source && target ? [{ ...e, id: newId(), source, target }] : [];
     }),
+    shapes: content.shapes.map((s) => ({ ...s, id: newId(), position: move(s.position) })),
   };
 }

@@ -32,7 +32,9 @@ export async function exportImage(format: ImageFormat, nodesBounds: Rect): Promi
       height: `${height}px`,
       transform: `translate(${x}px, ${y}px) scale(${zoom})`,
     },
-    filter: (element: HTMLElement) => !element.classList?.contains('react-flow__handle'),
+    // Leave out what only helps to edit: connection dots, resize controls and grab areas.
+    filter: (element: HTMLElement) =>
+      !element.matches?.('.react-flow__handle, .react-flow__resize-control, [data-export-hidden]'),
   };
 
   // Hides the selection while the library copies the styles: see index.css.

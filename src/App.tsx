@@ -4,7 +4,10 @@ import { Canvas } from './components/Canvas';
 import { DetailsPanel } from './components/DetailsPanel';
 import { DiagramSearch } from './components/DiagramSearch';
 import { DialogHost } from './components/dialog';
+import { DrawLayer } from './components/DrawLayer';
 import { Sidebar } from './components/Sidebar';
+import { StylePanel } from './components/StylePanel';
+import { ToolBar } from './components/ToolBar';
 import { TopBar } from './components/TopBar';
 import { useShortcuts } from './components/useShortcuts';
 import { useMediaQuery } from './lib/useMediaQuery';
@@ -32,6 +35,13 @@ function Editor() {
         {!readOnly && <Sidebar />}
         <main className="relative min-w-0 flex-1">
           <Canvas readOnly={readOnly} />
+          {!readOnly && (
+            <>
+              <DrawLayer />
+              <StylePanel />
+              <ToolBar />
+            </>
+          )}
           <DiagramSearch />
         </main>
         <DetailsPanel readOnly={readOnly} />

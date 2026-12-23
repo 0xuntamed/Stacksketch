@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useEditor } from '../store/editor';
+import { editShape, setTool, useTools } from '../store/tools';
 import { useSearchOpen } from './DiagramSearch';
 import { LIBRARY_SEARCH_ID } from './Sidebar';
 
@@ -49,11 +50,26 @@ function run(event: KeyboardEvent, readOnly: boolean): boolean {
     return false;
   }
 
+  const { tool } = useTools.getState();
+  if (key === 'escape' && tool !== 'select') {
+    setTool('select');
+    return true;
+  }
   if (key === 'escape') {
     editor.select([]);
     return true;
   }
   if (readOnly) return false;
+  if (key === 'v' || key === 'r' || key === 't') {
+    setTool(key === 'v' ? 'select' : key === 'r' ? 'box' : 'text');
+    return true;
+  }
+  if (key === 'enter' && !onControl(event.target)) {
+    const selected = editor.flowNodes.filter((n) => n.selected);
+    if (selected.length !== 1 || selected[0]?.type !== 'shape') return false;
+    editShape(selected[0].id);
+    return true;
+  }
   if (key === '/') {
     const search = document.getElementById(LIBRARY_SEARCH_ID) as HTMLInputElement | null;
     search?.focus();
@@ -65,6 +81,11 @@ function run(event: KeyboardEvent, readOnly: boolean): boolean {
     return true;
   }
   return false;
+}
+
+/** Enter on a button or link belongs to that control. */
+function onControl(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('button, a, [role="button"]') !== null;
 }
 
 function isTyping(target: EventTarget | null): boolean {

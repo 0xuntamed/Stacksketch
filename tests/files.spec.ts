@@ -10,7 +10,7 @@ const importFile = (page: Page, content: string, name = 'diagram.json') =>
 
 async function exportAs(page: Page, item: string) {
   await page.getByRole('button', { name: 'Export' }).click();
-  const download = page.waitForEvent('download', { timeout: 15_000 });
+  const download = page.waitForEvent('download', { timeout: 40_000 });
   await page.getByRole('button', { name: item }).click();
   const file = await download;
   return { name: file.suggestedFilename(), data: await readFile(await file.path()) };
@@ -55,6 +55,8 @@ test('a damaged file changes nothing and says what is wrong', async ({ page }) =
 
 for (const format of ['png', 'svg'] as const) {
   test(`${format} shows the full diagram with every logo`, async ({ page }) => {
+    // This checks the content. 160 nodes take 5 to 10 seconds to export, and longer on a busy computer.
+    test.setTimeout(60_000);
     const diagram = everyService();
     await open(page);
     await importFile(page, JSON.stringify(diagram));
@@ -67,12 +69,13 @@ for (const format of ['png', 'svg'] as const) {
     await writeFile(`test-results/export.${format}`, data);
     if (format === 'svg') expect(data.toString()).not.toMatch(/(src|href)="http/); // self-contained
     const blank = await page.evaluate(
-      async ({ url, nodes }) => {
+      async ({ url, nodes, shapes }) => {
         const image = new Image();
         image.src = url;
         await image.decode();
-        const left = Math.min(...nodes.map((n) => n.position.x)) - 48;
-        const top = Math.min(...nodes.map((n) => n.position.y)) - 48;
+        const items = [...nodes, ...shapes];
+        const left = Math.min(...items.map((n) => n.position.x)) - 48;
+        const top = Math.min(...items.map((n) => n.position.y)) - 48;
         const width = Math.max(...nodes.map((n) => n.position.x)) + 144 + 48 - left;
         const scale = image.naturalWidth / width;
         const canvas = document.createElement('canvas');
@@ -100,6 +103,7 @@ for (const format of ['png', 'svg'] as const) {
       {
         url: `data:image/${format === 'svg' ? 'svg+xml' : 'png'};base64,${data.toString('base64')}`,
         nodes: diagram.nodes.map(({ id, position }) => ({ id, position })),
+        shapes: diagram.shapes.map(({ position }) => ({ position })),
       },
     );
     expect(blank, 'nodes without a logo in the image').toEqual([]);

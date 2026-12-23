@@ -70,7 +70,7 @@ function DiagramName({ readOnly }: { readOnly: boolean }) {
     // The hidden copy of the name sets the width, so the field fits its text.
     <div className="grid max-w-96 min-w-0 font-semibold">
       <span
-        className="invisible col-start-1 row-start-1 truncate px-2 whitespace-pre"
+        className="invisible col-start-1 row-start-1 truncate px-2.5 whitespace-pre"
         aria-hidden="true"
       >
         {name || 'Untitled diagram'}

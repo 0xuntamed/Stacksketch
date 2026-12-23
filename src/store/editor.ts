@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
   canConnect,
   cloneContent,
+  contentOf,
   createDiagram,
   GRID,
   pick,
@@ -10,7 +11,7 @@ import {
   type Content,
 } from '../model/diagram';
 import {
-  applyPositions,
+  applyLayout,
   toFlowEdges,
   toFlowNodes,
   withArrow,
@@ -19,7 +20,8 @@ import {
   type Selection,
 } from '../model/flow';
 import { newId } from '../lib/id';
-import type { Diagram, DiagramEdge, DiagramNode } from '../model/types';
+import { reorder, restyle, type ShapeStyle } from '../model/shapes';
+import type { Diagram, DiagramEdge, DiagramNode, DiagramShape } from '../model/types';
 
 const HISTORY_LIMIT = 200;
 /** A pause longer than this starts a new undo step in the same text field. */
@@ -51,6 +53,15 @@ type EditorState = {
   updateEdge: (id: string, patch: Partial<Omit<DiagramEdge, 'id'>>, textKey?: string) => void;
   endTextEdit: () => void;
 
+  addShape: (shape: DiagramShape) => void;
+  setShapeText: (id: string, text: string) => void;
+  /** Removes a text that is still empty. An empty box stays. */
+  finishShapeText: (id: string) => void;
+  /** Makes a box tall enough for its text. It belongs to the edit before it, so it adds no step. */
+  growBox: (id: string, height: number) => void;
+  restyleSelection: (patch: Partial<ShapeStyle>) => void;
+  orderSelection: (to: 'front' | 'back') => void;
+
   select: (nodeIds: Iterable<string>, edgeIds?: Iterable<string>) => void;
   deleteSelection: () => void;
   copy: () => void;
@@ -61,6 +72,8 @@ type EditorState = {
 };
 
 let openEdit: { key: string; at: number } | null = null;
+/** A text that was just added. Typing its first words is part of adding it. */
+let freshText: string | null = null;
 let clipboard: { content: Content; pastes: number } | null = null;
 
 export const useEditor = create<EditorState>()((set, get) => {
@@ -69,7 +82,7 @@ export const useEditor = create<EditorState>()((set, get) => {
     const { diagram, flowNodes, flowEdges } = get();
     set({
       diagram: { ...diagram, ...content, updatedAt: new Date().toISOString() },
-      flowNodes: toFlowNodes(content.nodes, flowNodes, selection),
+      flowNodes: toFlowNodes(content, flowNodes, selection),
       flowEdges: toFlowEdges(content.edges, flowEdges, selection),
     });
   };
@@ -77,17 +90,18 @@ export const useEditor = create<EditorState>()((set, get) => {
   /** Applies one edit as one undo step. */
   const commit = (
     content: Partial<Content>,
-    options: { key?: string; selection?: Selection } = {},
+    options: { key?: string; selection?: Selection; amend?: boolean } = {},
   ) => {
     const { diagram, past } = get();
-    const before = { nodes: diagram.nodes, edges: diagram.edges };
+    const before = contentOf(diagram);
     const now = Date.now();
     const merge =
       options.key !== undefined &&
       openEdit?.key === options.key &&
       now - openEdit.at < TEXT_PAUSE_MS;
     openEdit = options.key === undefined ? null : { key: options.key, at: now };
-    if (!merge) set({ past: [...past, before].slice(-HISTORY_LIMIT), future: [] });
+    if (!merge && !options.amend)
+      set({ past: [...past, before].slice(-HISTORY_LIMIT), future: [] });
     show({ ...before, ...content }, options.selection);
   };
 
@@ -97,8 +111,14 @@ export const useEditor = create<EditorState>()((set, get) => {
       {
         nodes: [...diagram.nodes, ...content.nodes],
         edges: [...diagram.edges, ...content.edges],
+        shapes: [...diagram.shapes, ...content.shapes],
       },
-      { selection: { nodes: new Set(content.nodes.map((n) => n.id)), edges: NONE } },
+      {
+        selection: {
+          nodes: new Set([...content.nodes, ...content.shapes].map((item) => item.id)),
+          edges: NONE,
+        },
+      },
     );
   };
 
@@ -109,6 +129,8 @@ export const useEditor = create<EditorState>()((set, get) => {
       edges: new Set(flowEdges.filter((e) => e.selected).map((e) => e.id)),
     };
   };
+
+  const isFresh = (ids: ReadonlySet<string>) => freshText !== null && ids.has(freshText);
 
   return {
     diagram: createDiagram(),
@@ -123,7 +145,7 @@ export const useEditor = create<EditorState>()((set, get) => {
       set({
         loads: get().loads + 1,
         diagram,
-        flowNodes: toFlowNodes(diagram.nodes),
+        flowNodes: toFlowNodes(diagram),
         flowEdges: toFlowEdges(diagram.edges),
         past: [],
         future: [],
@@ -137,18 +159,27 @@ export const useEditor = create<EditorState>()((set, get) => {
     },
 
     onNodesChange: (changes) => {
-      const wasDragging = get().flowNodes.some((n) => n.dragging);
+      const wasActive = get().flowNodes.some((n) => n.dragging || n.resizing);
       const flowNodes = changes.applyTo(get().flowNodes);
       set({ flowNodes });
-      // Mouse drags report dragging: false once, at the end. Arrow keys report it on every press.
+      // Mouse drags report dragging: false once, at the end, and resizing works the same way.
+      // Arrow keys report dragging: false on every press.
+      const resizing = new Set<string>();
       let finished = false;
       for (const change of changes) {
-        if (change.type === 'position' && !change.dragging) finished = true;
+        if (change.type !== 'dimensions') continue;
+        if (change.resizing) resizing.add(change.id);
+        else if (change.resizing === false) finished = true;
+      }
+      for (const change of changes) {
+        if (change.type === 'position' && !change.dragging && !resizing.has(change.id)) {
+          finished = true;
+        }
       }
       if (!finished) return;
-      const { diagram } = get();
-      const nodes = applyPositions(diagram.nodes, flowNodes);
-      if (nodes !== diagram.nodes) commit({ nodes }, { key: wasDragging ? undefined : 'nudge' });
+      const before = contentOf(get().diagram);
+      const content = applyLayout(before, flowNodes);
+      if (content !== before) commit(content, { key: wasActive ? undefined : 'nudge' });
     },
 
     onEdgesChange: (changes) => {
@@ -170,6 +201,9 @@ export const useEditor = create<EditorState>()((set, get) => {
     connect: (edge) => {
       const { diagram } = get();
       const { source, target, sourceHandle, targetHandle } = edge;
+      // A connection joins services. The pointer may also be over a box or a text.
+      const isNode = (id: string) => diagram.nodes.some((n) => n.id === id);
+      if (!isNode(source) || !isNode(target)) return;
       if (!canConnect(diagram.edges, edge)) return;
       const added: DiagramEdge = {
         id: newId(),
@@ -205,6 +239,56 @@ export const useEditor = create<EditorState>()((set, get) => {
 
     endTextEdit: () => {
       openEdit = null;
+    },
+
+    addShape: (shape) => {
+      insert({ nodes: [], edges: [], shapes: [shape] });
+      freshText = shape.type === 'text' ? shape.id : null;
+    },
+
+    setShapeText: (id, text) =>
+      commit(
+        { shapes: get().diagram.shapes.map((s) => (s.id === id ? { ...s, text } : s)) },
+        { key: `text:${id}`, amend: id === freshText },
+      ),
+
+    finishShapeText: (id) => {
+      const { diagram, past } = get();
+      const fresh = id === freshText;
+      freshText = null;
+      const shape = diagram.shapes.find((s) => s.id === id);
+      if (shape?.type === 'text' && shape.text.trim() === '') {
+        const added = fresh ? past.at(-1) : undefined;
+        if (added) {
+          set({ past: past.slice(0, -1) });
+          show(added);
+        } else {
+          commit(removeElements(diagram, new Set([id]), NONE), { key: `text:${id}` });
+        }
+      }
+      openEdit = null;
+    },
+
+    growBox: (id, height) => {
+      const content = contentOf(get().diagram);
+      show({
+        ...content,
+        shapes: content.shapes.map((s) => (s.id === id && s.type === 'box' ? { ...s, height } : s)),
+      });
+    },
+
+    restyleSelection: (patch) => {
+      const { nodes } = selected();
+      const { shapes } = get().diagram;
+      const next = shapes.map((s) => (nodes.has(s.id) ? restyle(s, patch) : s));
+      if (next.some((s, i) => s !== shapes[i])) commit({ shapes: next }, { amend: isFresh(nodes) });
+    },
+
+    orderSelection: (to) => {
+      const { nodes } = selected();
+      const { shapes } = get().diagram;
+      const next = reorder(shapes, nodes, to);
+      if (next.some((s, i) => s !== shapes[i])) commit({ shapes: next });
     },
 
     select: (nodeIds, edgeIds = []) => {
@@ -249,7 +333,7 @@ export const useEditor = create<EditorState>()((set, get) => {
       openEdit = null;
       set({
         past: past.slice(0, -1),
-        future: [{ nodes: diagram.nodes, edges: diagram.edges }, ...future],
+        future: [contentOf(diagram), ...future],
       });
       show(previous);
     },
@@ -260,7 +344,7 @@ export const useEditor = create<EditorState>()((set, get) => {
       if (!next) return;
       openEdit = null;
       set({
-        past: [...past, { nodes: diagram.nodes, edges: diagram.edges }],
+        past: [...past, contentOf(diagram)],
         future: future.slice(1),
       });
       show(next);

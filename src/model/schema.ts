@@ -1,5 +1,15 @@
 import { z } from 'zod';
 import { isLogoDataUrl } from '../lib/logoFile';
+import {
+  ALIGNS,
+  COLORS,
+  CORNERS,
+  FILLS,
+  FONT_SIZES,
+  STROKE_STYLES,
+  STROKE_WIDTHS,
+  VERTICAL_ALIGNS,
+} from './shapes';
 import type { Diagram } from './types';
 
 const id = z.string().min(1, 'must not be empty');
@@ -23,6 +33,30 @@ const nodeSchema = z.object({
   position: z.object({ x: z.number(), y: z.number() }),
 });
 
+const shapeBase = {
+  id,
+  text: z.string(),
+  position: z.object({ x: z.number(), y: z.number() }),
+  color: z.enum(COLORS),
+  fontSize: z.literal([...FONT_SIZES]),
+  align: z.enum(ALIGNS),
+};
+
+const shapeSchema = z.discriminatedUnion('type', [
+  z.object({
+    ...shapeBase,
+    type: z.literal('box'),
+    width: z.number().positive(),
+    height: z.number().positive(),
+    fill: z.enum(FILLS),
+    strokeWidth: z.literal([...STROKE_WIDTHS]),
+    strokeStyle: z.enum(STROKE_STYLES),
+    corners: z.enum(CORNERS),
+    verticalAlign: z.enum(VERTICAL_ALIGNS),
+  }),
+  z.object({ ...shapeBase, type: z.literal('text'), width: z.number().positive().optional() }),
+]);
+
 const edgeSchema = z.object({
   id,
   source: id,
@@ -33,13 +67,15 @@ const edgeSchema = z.object({
   style: z.enum(['solid', 'dashed']),
 });
 
-const diagramSchema: z.ZodType<Diagram> = z
+const diagramSchema = z
   .object({
     schemaVersion: z.literal(1),
     id,
     name: z.string(),
     nodes: z.array(nodeSchema),
     edges: z.array(edgeSchema),
+    // Files from before boxes and text existed do not have this list.
+    shapes: z.array(shapeSchema).default([]),
     createdAt: z.iso.datetime({ offset: true }),
     updatedAt: z.iso.datetime({ offset: true }),
   })
@@ -50,6 +86,14 @@ const diagramSchema: z.ZodType<Diagram> = z
     diagram.nodes.forEach((n, i) => {
       if (nodeIds.has(n.id)) problem(['nodes', i, 'id'], `"${n.id}" is used twice`);
       nodeIds.add(n.id);
+    });
+    // Nodes and shapes share the selection, so their ids must differ too.
+    const shapeIds = new Set<string>();
+    diagram.shapes.forEach((s, i) => {
+      if (nodeIds.has(s.id) || shapeIds.has(s.id)) {
+        problem(['shapes', i, 'id'], `"${s.id}" is used twice`);
+      }
+      shapeIds.add(s.id);
     });
     const edgeIds = new Set<string>();
     diagram.edges.forEach((e, i) => {

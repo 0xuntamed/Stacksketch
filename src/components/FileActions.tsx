@@ -63,7 +63,7 @@ export function ImportButton() {
 export function ExportMenu() {
   const { getNodes, getNodesBounds } = useReactFlow();
   const [busy, setBusy] = useState(false);
-  const empty = useEditor((s) => s.diagram.nodes.length === 0);
+  const empty = useEditor((s) => s.flowNodes.length === 0);
   const hasNotes = useEditor((s) => s.diagram.nodes.some((n) => n.notes.trim() !== ''));
 
   const image = async (format: ImageFormat) => {

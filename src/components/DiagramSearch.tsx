@@ -2,7 +2,7 @@ import { useReactFlow } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { NODE_MIN_HEIGHT, NODE_WIDTH } from '../model/diagram';
-import { searchNodes, type Match } from '../model/search';
+import { searchDiagram, type Match } from '../model/search';
 import { useEditor } from '../store/editor';
 import { CloseIcon, SearchIcon } from './icons';
 
@@ -25,14 +25,14 @@ export function DiagramSearch() {
 }
 
 function SearchBox() {
-  const nodes = useEditor((s) => s.diagram.nodes);
+  const diagram = useEditor((s) => s.diagram);
   const select = useEditor((s) => s.select);
   const { setCenter, getInternalNode, getZoom } = useReactFlow();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef<HTMLUListElement>(null);
 
-  const matches = searchNodes(nodes, query);
+  const matches = searchDiagram(diagram, query);
   const current = Math.min(active, matches.length - 1);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ function SearchBox() {
   const close = () => useSearchOpen.setState({ open: false });
 
   const go = (match: Match) => {
-    const { id, position } = match.node;
+    const { id, position } = match;
     select([id]);
     // Wait until the details panel has taken its space, so the center is right.
     setTimeout(() => {
@@ -99,7 +99,7 @@ function SearchBox() {
       )}
       <ul ref={list} className="max-h-72 overflow-y-auto">
         {matches.map((match, i) => (
-          <li key={match.node.id}>
+          <li key={match.id}>
             <button
               type="button"
               className={`mt-1 block w-full rounded-md px-2 py-1 text-left text-[13px] hover:bg-sunken ${i === current ? 'bg-sunken' : ''}`}
@@ -108,7 +108,7 @@ function SearchBox() {
                 go(match);
               }}
             >
-              <span className="block truncate font-medium">{match.node.label || 'No label'}</span>
+              <span className="block truncate font-medium">{match.title || 'No label'}</span>
               {match.snippet && (
                 <span className="block truncate text-xs text-ink-soft">{match.snippet}</span>
               )}

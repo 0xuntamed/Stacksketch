@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDiagram } from './diagram';
 import { parseDiagram } from './schema';
+import { createBox, createText, DEFAULT_STYLE } from './shapes';
 import type { Diagram } from './types';
 
 const png = 'data:image/png;base64,iVBORw0KGgo=';
@@ -25,6 +26,14 @@ export const full: Diagram = {
       links: [],
       position: { x: 300, y: 0 },
     },
+  ],
+  shapes: [
+    {
+      ...createBox(DEFAULT_STYLE, { x: 0, y: 0, width: 300, height: 200 }),
+      text: 'Private\nnetwork',
+      fill: 'blue',
+    },
+    { ...createText(DEFAULT_STYLE, { x: 5, y: -40 }), text: 'Draft' },
   ],
   edges: [
     {

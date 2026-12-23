@@ -185,3 +185,93 @@ export const CheckIcon = icon(
     <path d="M20 6 9 17l-5-5" />
   </>,
 );
+
+export const PointerIcon = icon(
+  <>
+    <path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" />
+  </>,
+);
+
+export const SquareIcon = icon(
+  <>
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+  </>,
+);
+
+export const TypeIcon = icon(
+  <>
+    <path d="M12 4v16" />
+    <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+    <path d="M9 20h6" />
+  </>,
+);
+
+export const ToFrontIcon = icon(
+  <>
+    <rect x="8" y="8" width="8" height="8" rx="2" />
+    <path d="M4 10a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2" />
+    <path d="M14 20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2" />
+  </>,
+);
+
+export const ToBackIcon = icon(
+  <>
+    <rect x="14" y="14" width="8" height="8" rx="2" />
+    <rect x="2" y="2" width="8" height="8" rx="2" />
+    <path d="M7 14v1a2 2 0 0 0 2 2h1" />
+    <path d="M14 7h1a2 2 0 0 1 2 2v1" />
+  </>,
+);
+
+export const AlignLeftIcon = icon(
+  <>
+    <path d="M21 5H3" />
+    <path d="M15 12H3" />
+    <path d="M17 19H3" />
+  </>,
+);
+
+export const AlignCenterIcon = icon(
+  <>
+    <path d="M21 5H3" />
+    <path d="M17 12H7" />
+    <path d="M19 19H5" />
+  </>,
+);
+
+export const AlignRightIcon = icon(
+  <>
+    <path d="M21 5H3" />
+    <path d="M21 12H9" />
+    <path d="M21 19H7" />
+  </>,
+);
+
+export const AlignTopIcon = icon(
+  <>
+    <path d="M5 3h14" />
+    <path d="m18 13-6-6-6 6" />
+    <path d="M12 7v14" />
+  </>,
+);
+
+export const AlignMiddleIcon = icon(
+  <>
+    <path d="M10 12H8" />
+    <path d="M12 22v-6" />
+    <path d="M12 8V2" />
+    <path d="m15 19-3-3-3 3" />
+    <path d="m15 5-3 3-3-3" />
+    <path d="M16 12h-2" />
+    <path d="M22 12h-2" />
+    <path d="M4 12H2" />
+  </>,
+);
+
+export const AlignBottomIcon = icon(
+  <>
+    <path d="M12 17V3" />
+    <path d="m6 11 6 6 6-6" />
+    <path d="M19 21H5" />
+  </>,
+);

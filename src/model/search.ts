@@ -1,22 +1,37 @@
-import type { DiagramNode } from './types';
+import type { Diagram } from './types';
 
-export type Match = { node: DiagramNode; snippet?: string };
+export type Match = {
+  id: string;
+  title: string;
+  snippet?: string;
+  position: { x: number; y: number };
+};
 
-/** Finds nodes by label, then by notes. The snippet shows where the notes match. */
-export function searchNodes(nodes: DiagramNode[], query: string): Match[] {
+/** Finds nodes by label and shapes by text, then nodes by notes. The snippet shows where. */
+export function searchDiagram(
+  { nodes, shapes }: Pick<Diagram, 'nodes' | 'shapes'>,
+  query: string,
+): Match[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
-  const byLabel: Match[] = [];
+  const direct: Match[] = [];
   const byNotes: Match[] = [];
-  for (const node of nodes) {
-    const notes = node.notes.replace(/\s+/g, ' ');
+  for (const { id, label, notes: raw, position } of nodes) {
+    const notes = oneLine(raw);
     const at = notes.toLowerCase().indexOf(needle);
     const snippet = at === -1 ? undefined : cut(notes, at, needle.length);
-    if (node.label.toLowerCase().includes(needle)) byLabel.push({ node, snippet });
-    else if (snippet) byNotes.push({ node, snippet });
+    const match = { id, title: label, snippet, position };
+    if (label.toLowerCase().includes(needle)) direct.push(match);
+    else if (snippet) byNotes.push(match);
   }
-  return [...byLabel, ...byNotes];
+  for (const { id, text, position } of shapes) {
+    const title = oneLine(text);
+    if (title.toLowerCase().includes(needle)) direct.push({ id, title, position });
+  }
+  return [...direct, ...byNotes];
 }
+
+const oneLine = (text: string) => text.replace(/\s+/g, ' ');
 
 function cut(text: string, at: number, length: number): string {
   const start = Math.max(0, at - 24);
