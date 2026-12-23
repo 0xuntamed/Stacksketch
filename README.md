@@ -99,7 +99,8 @@ npm run test:e2e         # builds the app and tests it in a browser
 - **Saving:** each stored diagram has a revision number. A tab can only save when it has seen the
   latest revision, so it never overwrites newer changes from another tab.
 - **Untrusted input:** notes never render raw HTML or load remote images, links open only for
-  `http`, `https` and `mailto`, and uploaded logos render through `<img>`.
+  `http`, `https` and `mailto`, and uploaded logos render through `<img>`. The built page also has a
+  Content Security Policy (see `vite.config.ts`), so a new script or remote host needs a change there.
 - **`html-to-image` stays at 1.11.11.** The React Flow docs say later versions export images
   wrongly. SVG exports contain HTML, so they work in browsers but not in every drawing program.
 

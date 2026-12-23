@@ -1,3 +1,5 @@
+import { isTooComplexSvg } from './svgLimits';
+
 export const MAX_LOGO_BYTES = 200 * 1024;
 
 const PREFIX = /^data:image\/(png|svg\+xml);base64,/;
@@ -10,6 +12,9 @@ export async function readLogoFile(file: File): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectType(bytes);
   if (!type) throw new Error('The logo must be a PNG or SVG file.');
+  if (type !== 'image/png' && isTooComplexSvg(new TextDecoder().decode(bytes))) {
+    throw new Error('This SVG is too complex to show safely. Try a simpler version or a PNG.');
+  }
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return `data:${type};base64,${btoa(binary)}`;
@@ -29,5 +34,14 @@ export function isLogoDataUrl(value: string): boolean {
   if (!match) return false;
   const base64 = value.slice(match[0].length);
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) return false;
-  return Math.floor((base64.replace(/=+$/, '').length * 3) / 4) <= MAX_LOGO_BYTES;
+  if (Math.floor((base64.replace(/=+$/, '').length * 3) / 4) > MAX_LOGO_BYTES) return false;
+  if (match[1] === 'png') return true;
+  try {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    return (
+      detectType(bytes) === 'image/svg+xml' && !isTooComplexSvg(new TextDecoder().decode(bytes))
+    );
+  } catch {
+    return false; // not valid base64
+  }
 }

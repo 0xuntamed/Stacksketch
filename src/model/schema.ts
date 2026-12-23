@@ -12,6 +12,9 @@ import {
 } from './shapes';
 import type { Diagram } from './types';
 
+// Zod can generate code to go faster, but the Content Security Policy forbids that.
+z.config({ jitless: true });
+
 const id = z.string().min(1, 'must not be empty');
 
 const nodeSchema = z.object({
@@ -22,7 +25,7 @@ const nodeSchema = z.object({
       name: z.string(),
       logoDataUrl: z
         .string()
-        .refine(isLogoDataUrl, 'must be an embedded PNG or SVG of up to 200 KB')
+        .refine(isLogoDataUrl, 'must be an embedded PNG or simple SVG of up to 200 KB')
         .optional(),
     })
     .optional(),

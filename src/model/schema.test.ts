@@ -79,7 +79,7 @@ describe('parseDiagram', () => {
           { ...full.nodes[1], custom: { name: 'x', logoDataUrl: 'https://x.io/a.png' } },
         ],
       },
-      /embedded PNG or SVG/,
+      /embedded PNG or simple SVG/,
     ],
   ])('refuses %s', (_name, data, message) => {
     expect(problems(data).join('\n')).toMatch(message);
