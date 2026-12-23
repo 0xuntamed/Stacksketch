@@ -235,3 +235,16 @@
   padding: 0.25em 0.5em;
   text-align: left;
 }
+
+/* While an image export copies the canvas, show everything as not selected. */
+.exporting .react-flow__node.selected .service-card {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.exporting .react-flow__edges {
+  --accent: var(--edge);
+  --xy-edge-stroke-selected: var(--edge);
+}
+.exporting .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 1.5;
+}

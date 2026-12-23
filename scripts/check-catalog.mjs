@@ -57,7 +57,9 @@ function main() {
     for (const problem of problems) console.error(`  - ${problem}`);
     process.exit(1);
   }
-  console.log(`The catalog is valid: ${services.length} services in ${categories.length} categories.`);
+  console.log(
+    `The catalog is valid: ${services.length} services in ${categories.length} categories.`,
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

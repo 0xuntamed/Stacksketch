@@ -62,7 +62,8 @@ export function Sidebar() {
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         <LibraryItem item={CUSTOM_ITEM} name="Custom service" onPlace={place} />
-        {searching && results.map((s) => <LibraryItem key={s.id} item={s.id} name={s.name} onPlace={place} />)}
+        {searching &&
+          results.map((s) => <LibraryItem key={s.id} item={s.id} name={s.name} onPlace={place} />)}
         {searching && results.length === 0 && (
           <p className="px-2 py-3 text-[13px] text-ink-soft">
             No service matches "{query.trim()}". Add it as a custom service.

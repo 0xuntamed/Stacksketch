@@ -33,7 +33,12 @@ export const ServiceNode = memo(function ServiceNode({ id, data, draggable }: No
       title={unknown ? `${serviceName(node)} is not in this version's library` : undefined}
       onDoubleClick={() => draggable && setEditing(true)}
     >
-      <Logo service={service} custom={node.custom} name={node.custom?.name || node.label} size={52} />
+      <Logo
+        service={service}
+        custom={node.custom}
+        name={node.custom?.name || node.label}
+        size={52}
+      />
       {editing ? (
         <input
           className="nodrag nopan w-full rounded border border-accent bg-surface px-1 text-center text-[13px] font-medium"

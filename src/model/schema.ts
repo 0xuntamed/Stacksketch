@@ -87,7 +87,8 @@ export function parseDiagram(data: unknown): ParseResult {
 /** Turns ["nodes", 3, "label"] into "nodes[3].label". */
 function where(path: readonly PropertyKey[]): string {
   return path.reduce<string>(
-    (text, key) => (typeof key === 'number' ? `${text}[${key}]` : `${text && `${text}.`}${String(key)}`),
+    (text, key) =>
+      typeof key === 'number' ? `${text}[${key}]` : `${text && `${text}.`}${String(key)}`,
     '',
   );
 }

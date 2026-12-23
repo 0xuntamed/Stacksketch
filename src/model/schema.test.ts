@@ -27,7 +27,14 @@ export const full: Diagram = {
     },
   ],
   edges: [
-    { id: 'e1', source: 'n1', target: 'n2', sourceHandle: 'right', label: 'HTTPS', style: 'dashed' },
+    {
+      id: 'e1',
+      source: 'n1',
+      target: 'n2',
+      sourceHandle: 'right',
+      label: 'HTTPS',
+      style: 'dashed',
+    },
   ],
 };
 
@@ -58,7 +65,10 @@ describe('parseDiagram', () => {
       'a remote logo',
       {
         ...full,
-        nodes: [full.nodes[0], { ...full.nodes[1], custom: { name: 'x', logoDataUrl: 'https://x.io/a.png' } }],
+        nodes: [
+          full.nodes[0],
+          { ...full.nodes[1], custom: { name: 'x', logoDataUrl: 'https://x.io/a.png' } },
+        ],
       },
       /embedded PNG or SVG/,
     ],

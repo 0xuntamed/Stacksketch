@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
 import { safeUrl } from './url';
 
-it.each(['https://a.io/x', 'http://a.io/', 'mailto:me@a.io', ' https://a.io/ '])('allows %s', (url) =>
-  expect(safeUrl(url)).toBe(url.trim()),
+it.each(['https://a.io/x', 'http://a.io/', 'mailto:me@a.io', ' https://a.io/ '])(
+  'allows %s',
+  (url) => expect(safeUrl(url)).toBe(url.trim()),
 );
 
 it.each([

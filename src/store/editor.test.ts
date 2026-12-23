@@ -99,12 +99,20 @@ describe('editing', () => {
     expect(edges).toHaveLength(2);
     const copy = nodes[2]!;
     expect(copy.notes).toBe('why');
-    expect(edges[1]).toMatchObject({ source: copy.id, target: nodes[3]!.id, sourceHandle: 'right' });
+    expect(edges[1]).toMatchObject({
+      source: copy.id,
+      target: nodes[3]!.id,
+      sourceHandle: 'right',
+    });
     // Each copy is independent.
     editor().updateNode(copy.id, { notes: 'other' });
     expect(editor().diagram.nodes[0]?.notes).toBe('why');
     // The copies are selected, not the originals.
-    expect(editor().flowNodes.filter((n) => n.selected).map((n) => n.id)).toEqual([copy.id, nodes[3]!.id]);
+    expect(
+      editor()
+        .flowNodes.filter((n) => n.selected)
+        .map((n) => n.id),
+    ).toEqual([copy.id, nodes[3]!.id]);
   });
 
   it('pastes into another diagram', () => {

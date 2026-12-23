@@ -35,9 +35,7 @@ export async function listDiagrams(): Promise<Summary[]> {
 }
 
 /** The stored data is not validated here: see parseDiagram. */
-export async function readDiagram(
-  id: string,
-): Promise<{ data: unknown; rev: number } | undefined> {
+export async function readDiagram(id: string): Promise<{ data: unknown; rev: number } | undefined> {
   const row = await db.diagrams.get(id);
   return row && { data: row.diagram, rev: row.rev };
 }

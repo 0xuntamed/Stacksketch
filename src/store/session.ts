@@ -5,13 +5,7 @@ import { newId } from '../lib/id';
 import { copyDiagram, createDiagram } from '../model/diagram';
 import { parseDiagram } from '../model/schema';
 import type { Diagram } from '../model/types';
-import {
-  deleteDiagram,
-  listDiagrams,
-  readDiagram,
-  writeDiagram,
-  type Summary,
-} from './db';
+import { deleteDiagram, listDiagrams, readDiagram, writeDiagram, type Summary } from './db';
 import { useEditor } from './editor';
 
 const SAVE_DELAY_MS = 500;
@@ -178,6 +172,17 @@ export const newDiagram = () => openNew(createDiagram());
 export async function duplicateDiagram(id: string) {
   if (id !== currentDiagram().id && !(await openStored(id))) return;
   await openNew(copyDiagram(currentDiagram()));
+}
+
+/** Opens an imported diagram. If its id already exists here, it becomes a copy with a new id. */
+export async function importDiagram(diagram: Diagram) {
+  const exists =
+    diagram.id === currentDiagram().id ||
+    (await readDiagram(diagram.id).then(
+      (row) => row !== undefined,
+      () => false, // storage is blocked, so there is nothing to overwrite
+    ));
+  await openNew(exists ? copyDiagram(diagram) : diagram);
 }
 
 export async function removeDiagram(id: string) {

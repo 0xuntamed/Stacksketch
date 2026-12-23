@@ -26,7 +26,11 @@ it.each([
     { services: [{ ...service, logo: { light: 'logos/a.svg', dark: 'logos/a-dark.svg' } }] },
     'a: missing logo file public/logos/a-dark.svg',
   ],
-  ['an id that is not kebab-case', { services: [{ ...service, id: 'A b' }] }, 'A b: the id must be kebab-case'],
+  [
+    'an id that is not kebab-case',
+    { services: [{ ...service, id: 'A b' }] },
+    'A b: the id must be kebab-case',
+  ],
 ])('reports %s', (_name, change, problem) =>
   expect(checkCatalog({ ...valid, ...change })).toContain(problem),
 );

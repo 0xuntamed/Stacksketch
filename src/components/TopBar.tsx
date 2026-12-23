@@ -1,6 +1,7 @@
 import { useEditor } from '../store/editor';
 import { useSession, type SaveStatus } from '../store/session';
 import { DiagramSwitcher } from './DiagramSwitcher';
+import { ExportMenu, ImportButton } from './FileActions';
 import { RedoIcon, UndoIcon } from './icons';
 
 const statusText: Record<SaveStatus, string> = {
@@ -50,6 +51,9 @@ export function TopBar({ readOnly }: { readOnly: boolean }) {
           >
             <RedoIcon />
           </button>
+          <span className="mx-1.5 h-5 w-px bg-line" />
+          <ImportButton />
+          <ExportMenu />
         </>
       )}
     </header>
@@ -63,7 +67,10 @@ function DiagramName({ readOnly }: { readOnly: boolean }) {
   return (
     // The hidden copy of the name sets the width, so the field fits its text.
     <div className="grid max-w-96 min-w-0 font-semibold">
-      <span className="invisible col-start-1 row-start-1 truncate px-2 whitespace-pre" aria-hidden="true">
+      <span
+        className="invisible col-start-1 row-start-1 truncate px-2 whitespace-pre"
+        aria-hidden="true"
+      >
         {name || 'Untitled diagram'}
       </span>
       <input

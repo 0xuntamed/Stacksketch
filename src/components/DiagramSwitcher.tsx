@@ -40,7 +40,9 @@ export function DiagramSwitcher({ readOnly }: { readOnly: boolean }) {
                     if (d.id !== openId) void leaveThen(() => openStored(d.id));
                   }}
                 >
-                  <CheckIcon className={`shrink-0 text-accent ${d.id === openId ? '' : 'invisible'}`} />
+                  <CheckIcon
+                    className={`shrink-0 text-accent ${d.id === openId ? '' : 'invisible'}`}
+                  />
                   <span className="min-w-0">
                     <span className="block truncate">{d.name || 'Untitled diagram'}</span>
                     <span className="block text-xs text-ink-soft">{formatDate(d.updatedAt)}</span>

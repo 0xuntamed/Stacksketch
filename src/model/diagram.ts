@@ -48,7 +48,9 @@ export function snap(position: { x: number; y: number }, grid = GRID) {
 /** Moves a position diagonally until no node sits exactly there. */
 export function freePosition(nodes: DiagramNode[], position: { x: number; y: number }) {
   let { x, y } = position;
-  while (nodes.some((n) => Math.abs(n.position.x - x) < GRID && Math.abs(n.position.y - y) < GRID)) {
+  while (
+    nodes.some((n) => Math.abs(n.position.x - x) < GRID && Math.abs(n.position.y - y) < GRID)
+  ) {
     x += GRID * 2;
     y += GRID * 2;
   }

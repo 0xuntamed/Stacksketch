@@ -75,7 +75,10 @@ export const useEditor = create<EditorState>()((set, get) => {
   };
 
   /** Applies one edit as one undo step. */
-  const commit = (content: Partial<Content>, options: { key?: string; selection?: Selection } = {}) => {
+  const commit = (
+    content: Partial<Content>,
+    options: { key?: string; selection?: Selection } = {},
+  ) => {
     const { diagram, past } = get();
     const before = { nodes: diagram.nodes, edges: diagram.edges };
     const now = Date.now();

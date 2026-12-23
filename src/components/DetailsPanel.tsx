@@ -38,14 +38,9 @@ export function DetailsPanel({ readOnly }: { readOnly: boolean }) {
         </button>
       </div>
       <div className="flex flex-col gap-4 p-4">
-        {node &&
-          (readOnly ? <NodeView node={node} /> : <NodeForm key={node.id} node={node} />)}
+        {node && (readOnly ? <NodeView node={node} /> : <NodeForm key={node.id} node={node} />)}
         {edge &&
-          (readOnly ? (
-            <p>{edge.label || 'No label'}</p>
-          ) : (
-            <EdgeForm key={edge.id} edge={edge} />
-          ))}
+          (readOnly ? <p>{edge.label || 'No label'}</p> : <EdgeForm key={edge.id} edge={edge} />)}
       </div>
     </aside>
   );
@@ -55,7 +50,12 @@ function NodeHeading({ node }: { node: DiagramNode }) {
   const service = findService(node.serviceId);
   return (
     <>
-      <Logo service={service} custom={node.custom} name={node.custom?.name || node.label} size={40} />
+      <Logo
+        service={service}
+        custom={node.custom}
+        name={node.custom?.name || node.label}
+        size={40}
+      />
       <div className="min-w-0 flex-1">
         <h2 className="font-semibold wrap-anywhere">{serviceName(node)}</h2>
         {service && (
@@ -80,7 +80,11 @@ function NodeView({ node }: { node: DiagramNode }) {
   return (
     <>
       <p className="font-medium">{node.label}</p>
-      {node.notes.trim() ? <Markdown text={node.notes} /> : <p className="text-ink-soft">No notes.</p>}
+      {node.notes.trim() ? (
+        <Markdown text={node.notes} />
+      ) : (
+        <p className="text-ink-soft">No notes.</p>
+      )}
       {node.links.length > 0 && (
         <ul className="space-y-1">
           {node.links.map((link, i) => (
@@ -225,7 +229,10 @@ function CustomServiceFields({ node }: { node: DiagramNode }) {
           }}
         />
       </div>
-      <p className={`mt-1 text-xs ${error ? 'text-danger' : 'text-ink-soft'}`} role={error && 'alert'}>
+      <p
+        className={`mt-1 text-xs ${error ? 'text-danger' : 'text-ink-soft'}`}
+        role={error && 'alert'}
+      >
         {error ?? 'PNG or SVG, up to 200 KB.'}
       </p>
     </div>

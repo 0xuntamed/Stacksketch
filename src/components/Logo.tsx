@@ -52,7 +52,10 @@ export function Logo({ service, custom, name, size }: Props) {
 }
 
 export function initials(name: string): string {
-  const words = name.trim().split(/[\s\-_/.]+/).filter(Boolean);
+  const words = name
+    .trim()
+    .split(/[\s\-_/.]+/)
+    .filter(Boolean);
   const letters =
     words.length > 1 ? words.slice(0, 2).map((w) => [...w][0]) : [...(words[0] ?? '?')].slice(0, 2);
   return letters.join('').toUpperCase();

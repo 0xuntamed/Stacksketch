@@ -42,7 +42,11 @@ export function Banners() {
   if (status === 'failed') {
     return (
       <Banner text="Save failed. The browser's storage is full or blocked. Your diagram is only in this tab.">
-        <button type="button" className="btn" onClick={() => downloadJson(useEditor.getState().diagram)}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => downloadJson(useEditor.getState().diagram)}
+        >
           Export JSON
         </button>
         <button type="button" className="btn" onClick={() => void saveNow()}>
